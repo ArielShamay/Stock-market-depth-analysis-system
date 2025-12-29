@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Analysis Dashboard | ניתוח מניות</title>
+    <meta name="description" content="דשבורד מקיף לניתוח פונדמנטלי של מניות - צפה בנתונים פיננסיים, גרפים ומדדים">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles/index.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">📈</span>
+                    <h1>Stock Analysis</h1>
+                </div>
+                <div class="search-container">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        <input type="text" id="searchInput" class="search-input"
+                            placeholder="חפש מניה (לדוגמה: AAPL, MSFT, GOOGL)" autocomplete="off">
+                        <div id="searchResults" class="search-results"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome State -->
+            <div id="welcomeState" class="welcome-state">
+                <div class="welcome-content">
+                    <div class="welcome-icon">🔍</div>
+                    <h2>ברוכים הבאים לדשבורד ניתוח מניות</h2>
+                    <p>חפש חברה כדי לראות את כל הנתונים הפיננסיים שלה</p>
+                    <div class="popular-stocks">
+                        <p class="popular-label">מניות פופולריות:</p>
+                        <div class="stock-chips">
+                            <button class="stock-chip" data-symbol="AAPL">AAPL</button>
+                            <button class="stock-chip" data-symbol="MSFT">MSFT</button>
+                            <button class="stock-chip" data-symbol="GOOGL">GOOGL</button>
+                            <button class="stock-chip" data-symbol="AMZN">AMZN</button>
+                            <button class="stock-chip" data-symbol="NVDA">NVDA</button>
+                            <button class="stock-chip" data-symbol="META">META</button>
+                            <button class="stock-chip" data-symbol="TSLA">TSLA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state hidden">
+                <div class="loader"></div>
+                <p>טוען נתונים...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-state hidden">
+                <div class="error-icon">⚠️</div>
+                <h3>שגיאה בטעינת הנתונים</h3>
+                <p id="errorMessage"></p>
+                <button id="retryBtn" class="btn-primary">נסה שוב</button>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div id="dashboardContent" class="dashboard-content hidden">
+                <!-- Company Header -->
+                <section id="companyHeader" class="company-header">
+                    <div class="company-info">
+                        <img id="companyLogo" class="company-logo" src="" alt="">
+                        <div class="company-details">
+                            <h2 id="companyName"></h2>
+                            <p id="companySymbol" class="company-symbol"></p>
+                            <p id="companyIndustry" class="company-industry"></p>
+                        </div>
+                    </div>
+                    <div class="price-info">
+                        <div id="currentPrice" class="current-price"></div>
+                        <div id="priceChange" class="price-change"></div>
+                    </div>
+                </section>
+
+                <!-- Key Metrics Cards -->
+                <section class="metrics-section">
+                    <h3 class="section-title">מדדים עיקריים</h3>
+                    <div id="metricsGrid" class="metrics-grid"></div>
+                </section>
+
+                <!-- Period Toggle and Time Range Selector -->
+                <div class="period-toggle-container">
+                    <div class="toggle-group">
+                        <span class="toggle-label">סוג תצוגה:</span>
+                        <div class="period-toggle">
+                            <button class="period-btn active" data-period="annual">שנתי</button>
+                            <button class="period-btn" data-period="quarter">רבעוני</button>
+                        </div>
+                    </div>
+                    <div class="toggle-group">
+                        <span class="toggle-label">טווח זמן:</span>
+                        <div class="time-range-toggle">
+                            <button class="time-range-btn" data-years="1">שנה</button>
+                            <button class="time-range-btn" data-years="3">3 שנים</button>
+                            <button class="time-range-btn active" data-years="5">5 שנים</button>
+                            <button class="time-range-btn" data-years="max">מקסימום</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <section class="charts-section">
+                    <div class="charts-grid">
+                        <!-- Revenue Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>הכנסות</h4>
+                                <span class="chart-subtitle">Revenue</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Net Income Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>רווח נקי</h4>
+                                <span class="chart-subtitle">Net Income</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="netIncomeChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gross Profit Margin Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>שולי רווח גולמי</h4>
+                                <span class="chart-subtitle">Gross Profit Margin %</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="grossMarginChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Operating Margin Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>שולי רווח תפעולי</h4>
+                                <span class="chart-subtitle">Operating Margin %</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="operatingMarginChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Net Profit Margin Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>שולי רווח נקי</h4>
+                                <span class="chart-subtitle">Net Profit Margin %</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="netMarginChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- EPS Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>רווח למניה</h4>
+                                <span class="chart-subtitle">EPS (Earnings Per Share)</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="epsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Total Debt Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>סך חוב</h4>
+                                <span class="chart-subtitle">Total Debt</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="debtChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Debt to Equity Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>חוב להון עצמי</h4>
+                                <span class="chart-subtitle">Debt to Equity Ratio</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="debtEquityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Free Cash Flow Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>תזרים מזומנים חופשי</h4>
+                                <span class="chart-subtitle">Free Cash Flow</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="fcfChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Stock Buybacks Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>רכישה עצמית של מניות</h4>
+                                <span class="chart-subtitle">Stock Repurchases</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="buybackChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- ROE Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>תשואה על ההון</h4>
+                                <span class="chart-subtitle">ROE (Return on Equity)</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="roeChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- ROA Chart -->
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>תשואה על הנכסים</h4>
+                                <span class="chart-subtitle">ROA (Return on Assets)</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="roaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analyst Recommendations Section -->
+                <section id="analystSection" class="analyst-section hidden">
+                    <h3 class="section-title">המלצות אנליסטים</h3>
+                    <div class="analyst-grid">
+                        <!-- Price Target Card -->
+                        <div class="analyst-card price-target-card">
+                            <div class="card-header">
+                                <h4>🎯 יעד מחיר</h4>
+                                <span class="card-subtitle">Price Target</span>
+                            </div>
+                            <div class="price-targets">
+                                <div class="target-item">
+                                    <span class="target-label">גבוה</span>
+                                    <span id="targetHigh" class="target-value high">-</span>
+                                </div>
+                                <div class="target-item main">
+                                    <span class="target-label">ממוצע</span>
+                                    <span id="targetMean" class="target-value mean">-</span>
+                                </div>
+                                <div class="target-item">
+                                    <span class="target-label">נמוך</span>
+                                    <span id="targetLow" class="target-value low">-</span>
+                                </div>
+                            </div>
+                            <div class="analysts-count">
+                                <span id="targetAnalysts">-</span> אנליסטים
+                            </div>
+                        </div>
+
+                        <!-- Recommendation Breakdown Card -->
+                        <div class="analyst-card recommendation-card">
+                            <div class="card-header">
+                                <h4>📊 התפלגות המלצות</h4>
+                                <span class="card-subtitle">Recommendation Breakdown</span>
+                            </div>
+                            <div id="recommendationBars" class="recommendation-bars">
+                                <!-- Filled dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Peers Card -->
+                        <div class="analyst-card peers-card">
+                            <div class="card-header">
+                                <h4>🏢 חברות דומות</h4>
+                                <span class="card-subtitle">Similar Companies</span>
+                            </div>
+                            <div id="peersList" class="peers-list">
+                                <!-- Filled dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Company News Section -->
+                <section id="newsSection" class="news-section hidden">
+                    <h3 class="section-title">חדשות אחרונות</h3>
+                    <div id="newsList" class="news-list">
+                        <!-- Filled dynamically -->
+                    </div>
+                </section>
+
+                <!-- Stock Events Section -->
+                <section id="eventsSection" class="events-section hidden">
+                    <h3 class="section-title">אירועי מניה</h3>
+                    <div class="events-grid">
+                        <!-- Splits Card -->
+                        <div class="event-card">
+                            <div class="card-header">
+                                <h4>✂️ פיצולי מניות</h4>
+                                <span class="card-subtitle">Stock Splits</span>
+                            </div>
+                            <div id="splitsList" class="events-list">
+                                <!-- Filled dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Dividends Card -->
+                        <div class="event-card">
+                            <div class="card-header">
+                                <h4>💰 דיבידנדים</h4>
+                                <span class="card-subtitle">Dividends</span>
+                            </div>
+                            <div id="dividendsList" class="events-list">
+                                <!-- Filled dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- API Usage Stats (Fixed Position) -->
+        <div id="apiUsagePanel" class="api-usage-panel">
+            <button id="toggleApiPanel" class="api-toggle-btn">📊</button>
+            <div id="apiUsageContent" class="api-usage-content hidden">
+                <h4>שימוש ב-API</h4>
+                <div class="api-stat">
+                    <span class="api-name">FMP</span>
+                    <div class="usage-bar">
+                        <div id="fmpUsageBar" class="usage-fill"></div>
+                    </div>
+                    <span id="fmpUsageText" class="usage-text">0/250</span>
+                </div>
+                <div class="api-stat">
+                    <span class="api-name">Finnhub</span>
+                    <div class="usage-bar">
+                        <div id="finnhubUsageBar" class="usage-fill finnhub"></div>
+                    </div>
+                    <span id="finnhubUsageText" class="usage-text">0/60 per min</span>
+                </div>
+                <div class="api-stat">
+                    <span class="api-name">Marketstack</span>
+                    <div class="usage-bar">
+                        <div id="marketstackUsageBar" class="usage-fill marketstack"></div>
+                    </div>
+                    <span id="marketstackUsageText" class="usage-text">0/100 per month</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>נתונים מסופקים על ידי: FMP • Finnhub • Marketstack | עדכון אחרון: <span id="lastUpdate"></span></p>
+        </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
