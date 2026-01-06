@@ -3,7 +3,7 @@ const API_KEY = 'Kz51D2WEn3beZFzMOCXezvens9jmz5DY';
 const BASE_URL = 'https://financialmodelingprep.com/stable';
 
 // Maximum periods to request (API allows up to 100+)
-const MAX_LIMIT = 50;
+const DEFAULT_MAX_PERIODS = 50;
 
 /**
  * Fetch wrapper with error handling
@@ -80,7 +80,7 @@ export async function getQuote(symbol) {
  * @param {string} period - 'annual' or 'quarter'
  * @param {number} limit - Number of periods to fetch
  */
-export async function getIncomeStatement(symbol, period = 'annual', limit = MAX_LIMIT) {
+export async function getIncomeStatement(symbol, period = 'annual', limit = DEFAULT_MAX_PERIODS) {
     const endpoint = period === 'quarter'
         ? `/income-statement?symbol=${symbol}&period=quarter&limit=${limit}`
         : `/income-statement?symbol=${symbol}&limit=${limit}`;
@@ -95,7 +95,7 @@ export async function getIncomeStatement(symbol, period = 'annual', limit = MAX_
  * @param {string} period - 'annual' or 'quarter'
  * @param {number} limit - Number of periods to fetch
  */
-export async function getBalanceSheet(symbol, period = 'annual', limit = MAX_LIMIT) {
+export async function getBalanceSheet(symbol, period = 'annual', limit = DEFAULT_MAX_PERIODS) {
     const endpoint = period === 'quarter'
         ? `/balance-sheet-statement?symbol=${symbol}&period=quarter&limit=${limit}`
         : `/balance-sheet-statement?symbol=${symbol}&limit=${limit}`;
@@ -110,7 +110,7 @@ export async function getBalanceSheet(symbol, period = 'annual', limit = MAX_LIM
  * @param {string} period - 'annual' or 'quarter'
  * @param {number} limit - Number of periods to fetch
  */
-export async function getCashFlow(symbol, period = 'annual', limit = MAX_LIMIT) {
+export async function getCashFlow(symbol, period = 'annual', limit = DEFAULT_MAX_PERIODS) {
     const endpoint = period === 'quarter'
         ? `/cash-flow-statement?symbol=${symbol}&period=quarter&limit=${limit}`
         : `/cash-flow-statement?symbol=${symbol}&limit=${limit}`;
@@ -126,7 +126,7 @@ export async function getCashFlow(symbol, period = 'annual', limit = MAX_LIMIT) 
  * @param {number} limit - Number of periods to fetch
  * Note: Quarterly metrics may require premium plan
  */
-export async function getKeyMetrics(symbol, period = 'annual', limit = MAX_LIMIT) {
+export async function getKeyMetrics(symbol, period = 'annual', limit = DEFAULT_MAX_PERIODS) {
     // Quarterly key metrics may not be available in free tier
     if (period === 'quarter') {
         const data = await safeFetchAPI(`/key-metrics?symbol=${symbol}&period=quarter&limit=${limit}`);
@@ -144,7 +144,7 @@ export async function getKeyMetrics(symbol, period = 'annual', limit = MAX_LIMIT
  * @param {number} limit - Number of periods to fetch
  * Note: Quarterly ratios may require premium plan
  */
-export async function getFinancialRatios(symbol, period = 'annual', limit = MAX_LIMIT) {
+export async function getFinancialRatios(symbol, period = 'annual', limit = DEFAULT_MAX_PERIODS) {
     // Quarterly ratios may not be available in free tier
     if (period === 'quarter') {
         const data = await safeFetchAPI(`/ratios?symbol=${symbol}&period=quarter&limit=${limit}`);
@@ -161,7 +161,7 @@ export async function getFinancialRatios(symbol, period = 'annual', limit = MAX_
  * @param {string} period - 'annual' or 'quarter'
  * @param {number} limit - Number of periods to fetch
  */
-export async function getAllFinancialData(symbol, period = 'annual', limit = MAX_LIMIT) {
+export async function getAllFinancialData(symbol, period = 'annual', limit = DEFAULT_MAX_PERIODS) {
     try {
         const [
             profile,

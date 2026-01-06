@@ -33,7 +33,7 @@ export function formatCurrency(value, compact = false) {
 /**
  * Format number as percentage
  */
-export function formatPercent(value, decimals = 2) {
+export function formatPercent(value, decimalPlaces = 2) {
     if (value === null || value === undefined) return 'N/A';
 
     const num = Number(value);
@@ -42,32 +42,32 @@ export function formatPercent(value, decimals = 2) {
     // If the value is already a ratio (like 0.25 for 25%), multiply by 100
     const percent = Math.abs(num) < 1 ? num * 100 : num;
 
-    return `${percent >= 0 ? '+' : ''}${percent.toFixed(decimals)}%`;
+    return `${percent >= 0 ? '+' : ''}${percent.toFixed(decimalPlaces)}%`;
 }
 
 /**
  * Format large number with abbreviation
  */
-export function formatNumber(value, decimals = 2) {
+export function formatNumber(value, decimalPlaces = 2) {
     if (value === null || value === undefined) return 'N/A';
 
     const num = Number(value);
     if (isNaN(num)) return 'N/A';
 
     if (Math.abs(num) >= 1e12) {
-        return `${(num / 1e12).toFixed(decimals)}T`;
+        return `${(num / 1e12).toFixed(decimalPlaces)}T`;
     }
     if (Math.abs(num) >= 1e9) {
-        return `${(num / 1e9).toFixed(decimals)}B`;
+        return `${(num / 1e9).toFixed(decimalPlaces)}B`;
     }
     if (Math.abs(num) >= 1e6) {
-        return `${(num / 1e6).toFixed(decimals)}M`;
+        return `${(num / 1e6).toFixed(decimalPlaces)}M`;
     }
     if (Math.abs(num) >= 1e3) {
-        return `${(num / 1e3).toFixed(decimals)}K`;
+        return `${(num / 1e3).toFixed(decimalPlaces)}K`;
     }
 
-    return num.toFixed(decimals);
+    return num.toFixed(decimalPlaces);
 }
 
 /**

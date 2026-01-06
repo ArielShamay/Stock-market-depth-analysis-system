@@ -83,7 +83,7 @@ const usageTracker = {
 };
 
 // Cache for API responses
-const cache = new Map();
+const responseCache = new Map();
 const CACHE_DURATION = {
     profile: 24 * 60 * 60 * 1000,        // 24 hours
     quote: 1 * 60 * 1000,                 // 1 minute
@@ -173,12 +173,12 @@ function getCacheKey(apiName, endpoint, params) {
  * Check cache
  */
 function getFromCache(key, dataType) {
-    const cached = cache.get(key);
+    const cached = responseCache.get(key);
     if (!cached) return null;
 
     const maxAge = CACHE_DURATION[dataType] || 5 * 60 * 1000;
     if (Date.now() - cached.timestamp > maxAge) {
-        cache.delete(key);
+        responseCache.delete(key);
         return null;
     }
 
@@ -189,7 +189,7 @@ function getFromCache(key, dataType) {
  * Set cache
  */
 function setCache(key, data) {
-    cache.set(key, {
+    responseCache.set(key, {
         data,
         timestamp: Date.now()
     });

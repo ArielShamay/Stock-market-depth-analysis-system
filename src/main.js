@@ -16,7 +16,7 @@ let currentPeriod = 'annual';
 let currentTimeRange = 5; // Default: 5 years
 let financialData = null;
 let charts = {};
-let searchTimeout = null;
+let searchDebounceTimer = null;
 let useComprehensiveData = true; // Use multi-API data fetching
 
 // DOM Elements
@@ -145,8 +145,8 @@ function updateAPIUsageDisplay() {
 async function handleSearchInput(e) {
     const query = e.target.value.trim();
 
-    if (searchTimeout) {
-        clearTimeout(searchTimeout);
+    if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
     }
 
     if (query.length < 1) {
@@ -155,7 +155,7 @@ async function handleSearchInput(e) {
         return;
     }
 
-    searchTimeout = setTimeout(async () => {
+    searchDebounceTimer = setTimeout(async () => {
         try {
             const results = await searchCompanies(query);
             displaySearchResults(results);
